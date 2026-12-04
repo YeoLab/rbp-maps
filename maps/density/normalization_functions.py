@@ -36,6 +36,11 @@ import math
 from density import misc
 from decimal import Decimal
 
+
+def _align_input_density_rows(density_df, input_density_df):
+    """Align input rows to the density matrix index for pandas 2/3."""
+    return input_density_df.reindex(density_df.index)
+
 ### Normalize density methods ###
 
 def mask(density_df, fillna=0):
@@ -104,11 +109,7 @@ def pdf_entropy(density_df, input_density_df,
     en : pandas.DataFrame
     """
 
-    df_indices = density_df.index
-    dfi_indices = input_density_df.index
-    missing = set(df_indices) - set(dfi_indices)
-
-    input_density_df = input_density_df.append(input_density_df.ix[missing])
+    input_density_df = _align_input_density_rows(density_df, input_density_df)
 
     density_df = clean(density_df)
     input_density_df = clean(input_density_df)
@@ -160,10 +161,7 @@ def read_entropy(density_df, input_density_df, pseudocount, input_pseudocount,
 
 
     # get equivalent events for input and ip
-    df_indices = density_df.index
-    dfi_indices = input_density_df.index
-    missing = set(df_indices) - set(dfi_indices)
-    input_density_df = input_density_df.append(input_density_df.ix[missing])
+    input_density_df = _align_input_density_rows(density_df, input_density_df)
 
     rpm = clean(density_df)
     rpmi = clean(input_density_df)
@@ -293,11 +291,7 @@ def normalize_and_per_region_subtract(density_df, input_density_df,
     -------
     subtracted : pandas.DataFrame
     """
-    df_indices = density_df.index
-    dfi_indices = input_density_df.index
-    missing = set(df_indices) - set(dfi_indices)
-
-    input_density_df = input_density_df.append(input_density_df.ix[missing])
+    input_density_df = _align_input_density_rows(density_df, input_density_df)
 
     density_df = clean(density_df)
     input_density_df = clean(input_density_df)
@@ -335,10 +329,7 @@ def per_region_subtract_and_normalize(density_df, input_density_df,
     -------
     subtracted : pandas.DataFrame
     """
-    df_indices = density_df.index
-    dfi_indices = input_density_df.index
-    missing = set(df_indices) - set(dfi_indices)
-    input_density_df = input_density_df.append(input_density_df.ix[missing])
+    input_density_df = _align_input_density_rows(density_df, input_density_df)
     subtracted = clean(density_df).sub(clean(input_density_df))
 
     pdf = calculate_abs_pdf(

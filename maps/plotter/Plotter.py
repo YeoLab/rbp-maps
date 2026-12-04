@@ -215,7 +215,11 @@ class _Plotter():
                                mode="expand", ncol=2,
                                borderaxespad=0., borderpad=-3)
 
-        for legobj in leg.legendHandles:
+        legend_handles = getattr(leg, "legendHandles", None)
+        if legend_handles is None:
+            legend_handles = getattr(leg, "legend_handles", [])
+
+        for legobj in legend_handles:
             legobj.set_linewidth(4.0)
 
 
@@ -443,7 +447,11 @@ class _PhastConPlotter(_Plotter):
             borderpad=-3
         )
 
-        for legobj in leg.legendHandles:
+        legend_handles = getattr(leg, "legendHandles", None)
+        if legend_handles is None:
+            legend_handles = getattr(leg, "legend_handles", [])
+
+        for legobj in legend_handles:
             legobj.set_linewidth(4.0)
 
 
